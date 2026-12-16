@@ -10,6 +10,8 @@ const SHELL = [
   'js/schema.js',
   'js/store.js',
   'js/adapters.js',
+  'js/nota.js',
+  'js/vista-libros.js',
   'manifest.webmanifest',
   'icons/icon.svg',
   'icons/icon-192.png',

@@ -14,3 +14,64 @@ body {
 #app { max-width: 40rem; margin: 0 auto; padding: 24px 16px; }
 h1 { font-size: 1.5rem; margin: 0 0 12px; color: var(--accent); }
 .version { color: var(--muted); font-size: 0.85rem; }
+
+/* Controles (móvil primero: 44 px de zona táctil, 8 px entre objetivos) */
+:root { --danger: #d92d20; --ok: #0f7a3c; --warn: #9a5b00; --accent-fg: #ffffff; --surface-2: #f0f1f8; }
+@media (prefers-color-scheme: dark) {
+  :root { --danger: #ff8a80; --ok: #4ade80; --warn: #f7c96b; --accent-fg: #0d0f1a; --surface-2: #1c2136; }
+}
+h2 { font-size: 1.2rem; margin: 0 0 12px; }
+button, input, select { font: inherit; color: inherit; }
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 1px;
+}
+.boton {
+  min-height: 44px; min-width: 44px; padding: 0 16px; border-radius: 12px; font-weight: 600; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--border);
+}
+.boton-principal { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.boton-peligro { color: var(--danger); }
+.boton-peligro-lleno { background: var(--danger); border-color: var(--danger); color: var(--accent-fg); }
+.boton:disabled { opacity: 0.6; cursor: default; }
+.fab {
+  position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom));
+  width: 58px; height: 58px; border-radius: 50%; border: 0; background: var(--accent); color: var(--accent-fg);
+  font-size: 2rem; line-height: 1; cursor: pointer; box-shadow: 0 8px 24px rgba(22, 26, 43, 0.25);
+}
+.vacio { color: var(--muted); }
+.libros { list-style: none; margin: 0; padding: 0 0 88px; display: grid; gap: 12px; }
+.libro { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px; display: grid; gap: 8px; }
+.libro-info { display: grid; gap: 2px; }
+.libro-info strong { font-size: 1rem; overflow-wrap: anywhere; }
+.libro-meta, .libro-nota { color: var(--muted); font-size: 0.85rem; }
+.libro-pie { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.libro-acciones { display: flex; gap: 8px; justify-content: flex-end; }
+.insignia { border-radius: 999px; padding: 2px 10px; font-size: 0.75rem; font-weight: 600; background: var(--surface-2); border: 1px solid var(--border); }
+.estado-leyendo { color: var(--warn); }
+.estado-leido { color: var(--ok); }
+
+/* Diálogos y formulario */
+.dialogo { width: min(32rem, calc(100vw - 24px)); max-height: calc(100dvh - 24px); border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--fg); padding: 16px; }
+.dialogo::backdrop { background: rgba(13, 15, 26, 0.55); }
+.dialogo-acciones { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+.formulario { display: grid; gap: 12px; }
+.formulario h2 { margin: 0; }
+.campo { display: grid; gap: 4px; }
+.campo label { font-weight: 600; }
+.campo input[type='text'], .campo input[type='date'], .campo select {
+  min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); width: 100%;
+  font-size: 16px; /* evita el zoom automático de iOS al enfocar */
+}
+.campo [aria-invalid='true'] { border-color: var(--danger); }
+.campo-ayuda { margin: 0; color: var(--muted); font-size: 0.85rem; }
+.campo-error { margin: 0; color: var(--danger); font-size: 0.85rem; }
+.nota-fila { display: flex; gap: 12px; align-items: center; }
+.nota-deslizante { flex: 1; min-height: 44px; accent-color: var(--accent); }
+.campo .nota-numero { width: 5rem; text-align: center; }
+
+/* Avisos (toasts) */
+#avisos { position: fixed; left: 12px; right: 12px; bottom: calc(88px + env(safe-area-inset-bottom)); display: grid; gap: 8px; z-index: 10; pointer-events: none; }
+.aviso { pointer-events: auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--fg); color: var(--bg); border-radius: 12px; padding: 10px 14px; }
+.aviso-error { background: var(--danger); color: var(--accent-fg); }
+.aviso-cerrar { min-width: 44px; min-height: 44px; border: 0; background: transparent; font-size: 1.5rem; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
