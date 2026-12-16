@@ -1,6 +1,7 @@
 // Vista de libros (DOM): lista, formulario de alta/edición y confirmación de borrado.
 // Los datos de usuario se pintan siempre con textContent, nunca como HTML.
 import { ErrorValidacion, ESTADOS, LIMITES } from './schema.js';
+import { aplicarFiltros, filtrosActivos, FILTROS_VACIOS, ORDENES } from './filtros.js';
 import { leerNota, temporadasOfrecidas, valorDeslizante } from './nota.js';
 
 const ETIQUETA_ESTADO = { 'por-leer': 'Por leer', leyendo: 'Leyendo', leido: 'Leído' };
@@ -53,15 +54,78 @@ function dialogo(...hijos) {
 export function crearVista({ almacen, raiz }) {
   const lista = el('ul', { class: 'libros', 'aria-label': 'Libros' });
   const vacio = el('p', { class: 'vacio', text: 'Todavía no hay libros. Pulsa «Añadir libro» para empezar.' });
-  raiz.append(vacio, lista);
+  const sinResultados = el('div', { class: 'vacio', hidden: true });
+  const limpiar = el('button', { type: 'button', class: 'boton', text: 'Limpiar filtros' });
+  const filtros = { ...FILTROS_VACIOS };
+  const panel = crearPanelFiltros();
+  raiz.append(panel.elemento, vacio, sinResultados, lista);
+  sinResultados.append(el('p', { text: 'Ningún libro coincide con los filtros.' }), limpiar);
+  limpiar.addEventListener('click', () => panel.limpiar());
+
+  function crearPanelFiltros() {
+    const texto = el('input', { type: 'search', name: 'q', autocomplete: 'off', enterKeyHint: 'search', placeholder: 'Título o autor' });
+    const temporada = el('select', { name: 'temporada' });
+    const desde = el('input', { type: 'date', name: 'desde' });
+    const hasta = el('input', { type: 'date', name: 'hasta' });
+    const notaMin = el('input', { type: 'text', inputMode: 'numeric', pattern: '[0-9]*', maxLength: 3, name: 'notaMin', autocomplete: 'off', class: 'nota-numero' });
+    const notaMax = el('input', { type: 'text', inputMode: 'numeric', pattern: '[0-9]*', maxLength: 3, name: 'notaMax', autocomplete: 'off', class: 'nota-numero' });
+    const orden = el('select', { name: 'orden' }, ...Object.entries(ORDENES).map(([v, t]) => el('option', { value: v, text: t })));
+    const cuenta = el('span', { class: 'filtros-cuenta' });
+    const resumen = el('summary', { class: 'boton filtros-resumen' }, 'Filtros y orden ', cuenta);
+    const cNotaMin = campo({ id: 'q-notamin', etiqueta: 'Nota mínima', control: notaMin });
+    const cNotaMax = campo({ id: 'q-notamax', etiqueta: 'Nota máxima', control: notaMax });
+    const detalles = el('details', { class: 'filtros' }, resumen,
+      el('div', { class: 'filtros-cuerpo' },
+        campo({ id: 'q-temporada', etiqueta: 'Temporada', control: temporada }),
+        el('div', { class: 'filtros-par' }, campo({ id: 'q-desde', etiqueta: 'Sesión desde', control: desde }), campo({ id: 'q-hasta', etiqueta: 'Sesión hasta', control: hasta })),
+        el('div', { class: 'filtros-par' }, cNotaMin, cNotaMax),
+        campo({ id: 'q-orden', etiqueta: 'Ordenar por', control: orden })));
+    const buscador = campo({ id: 'q-texto', etiqueta: 'Buscar', control: texto });
+    const elemento = el('section', { class: 'filtros-zona', 'aria-label': 'Buscar y filtrar' }, buscador, detalles);
+
+    const leerRango = (input, c, nombre) => {
+      const n = leerNota(input.value);
+      c.mostrarError(Number.isNaN(n) ? `${nombre}: un entero entre 0 y 100.` : null);
+      return Number.isNaN(n) ? null : n;
+    };
+    const leer = () => {
+      Object.assign(filtros, { texto: texto.value, temporada: temporada.value, desde: desde.value, hasta: hasta.value, orden: orden.value,
+        notaMin: leerRango(notaMin, cNotaMin, 'Mínima'), notaMax: leerRango(notaMax, cNotaMax, 'Máxima') });
+      const n = filtrosActivos(filtros);
+      cuenta.textContent = n ? `(${n} activos)` : '';
+      pintar();
+    };
+    for (const c of [texto, temporada, desde, hasta, notaMin, notaMax, orden]) c.addEventListener('input', leer);
+    return {
+      elemento,
+      // Las temporadas del selector salen de los libros existentes.
+      actualizarTemporadas(libros) {
+        const antes = temporada.value;
+        const lista = [...new Set(libros.map((l) => l.temporada))].sort().reverse();
+        temporada.replaceChildren(el('option', { value: '', text: 'Todas' }), ...lista.map((t) => el('option', { value: t, text: t })));
+        temporada.value = lista.includes(antes) ? antes : '';
+        filtros.temporada = temporada.value;
+      },
+      limpiar() {
+        for (const c of [texto, desde, hasta, notaMin, notaMax, temporada]) c.value = '';
+        orden.value = FILTROS_VACIOS.orden;
+        leer();
+        texto.focus();
+      },
+    };
+  }
 
   const fab = el('button', { type: 'button', class: 'fab', 'aria-label': 'Añadir libro', text: '+' });
   fab.addEventListener('click', () => abrirFormulario(null));
   document.body.append(fab);
 
   function pintar() {
-    const libros = almacen.libros.listar().sort((a, b) => (b.sesion ?? '').localeCompare(a.sesion ?? '') || a.titulo.localeCompare(b.titulo, 'es'));
-    vacio.hidden = libros.length > 0;
+    const todos = almacen.libros.listar();
+    panel.actualizarTemporadas(todos);
+    const libros = aplicarFiltros(todos, filtros);
+    vacio.hidden = todos.length > 0;
+    panel.elemento.hidden = todos.length === 0;
+    sinResultados.hidden = todos.length === 0 || libros.length > 0;
     lista.replaceChildren(
       ...libros.map((l) => {
         const meta = [l.autor, l.sesion, l.temporada].filter(Boolean).join(' · ');
