@@ -1,7 +1,7 @@
 // Esquema del documento, validación y migraciones (módulo puro: sin DOM, reloj ni red).
 // Reglas: standards/ingenieria/datos-y-migraciones/almacen-documento.md
 
-export const CURRENT_SCHEMA = 1;
+export const CURRENT_SCHEMA = 2;
 
 export const ESTADOS = ['por-leer', 'leyendo', 'leido'];
 export const TIPOS_NOTA = ['personaje', 'lugar', 'referencia', 'cita', 'tema', 'pregunta', 'libre'];
@@ -54,6 +54,16 @@ const texto = (v, max, campo, { obligatorio }) => {
   return s;
 };
 
+/** Guion de «Mi intervención»: ids de notas, sin repetir y en orden. */
+export const MAX_GUION = 100;
+export function normalizarGuion(g) {
+  if (g === undefined || g === null) return [];
+  if (!Array.isArray(g) || g.some((x) => typeof x !== 'string' || !x)) throw new ErrorValidacion('El guion no es válido.');
+  const ids = [...new Set(g)];
+  if (ids.length > MAX_GUION) throw new ErrorValidacion(`El guion no puede superar ${MAX_GUION} puntos.`);
+  return ids;
+}
+
 /** Normaliza y valida los campos editables de un libro. Lanza ErrorValidacion. */
 export function normalizarLibro(datos, { temporadaActual }) {
   const estado = datos.estado ?? 'por-leer';
@@ -74,6 +84,7 @@ export function normalizarLibro(datos, { temporadaActual }) {
     temporada,
     estado,
     nota,
+    guion: normalizarGuion(datos.guion),
   };
 }
 
@@ -98,7 +109,10 @@ export function normalizarNota(datos) {
  * Pasos N → N+1: funciones puras e idempotentes que no eliminan datos del usuario.
  * Un paso publicado no se edita: se añade otro. MIGRACIONES[N] lleva de N a N+1.
  */
-export const MIGRACIONES = {};
+export const MIGRACIONES = {
+  // v1 → v2: cada libro gana un guion (ids de notas) vacío.
+  1: (d) => ({ ...d, schemaVersion: 2, libros: (d.libros ?? []).map((l) => ({ ...l, guion: Array.isArray(l.guion) ? l.guion : [] })) }),
+};
 
 /** Lleva `doc` al esquema actual (o al de `destino`). No modifica el original. */
 export function migrar(doc, { migraciones = MIGRACIONES, destino = CURRENT_SCHEMA } = {}) {
@@ -139,5 +153,7 @@ export function sanear(doc, hoy) {
       if (!(e instanceof ErrorValidacion)) throw e;
     }
   }
+  // El guion solo conserva notas que existen y son del libro.
+  for (const l of libros) l.guion = l.guion.filter((id) => notas.some((n) => n.id === id && n.libroId === l.id));
   return { schemaVersion: doc.schemaVersion, ajustes: { temporada }, libros, notas };
 }

@@ -1,6 +1,6 @@
 // Acceso a datos: un único documento versionado tras un adaptador intercambiable (módulo sin DOM ni reloj propio).
 // El reloj y los ids se inyectan; los tests usan el adaptador en memoria (adapters.js).
-import { CURRENT_SCHEMA, ErrorValidacion, crearDocumentoVacio, migrar, normalizarLibro, normalizarNota, sanear, temporadaValida } from './schema.js';
+import { CURRENT_SCHEMA, ErrorValidacion, crearDocumentoVacio, migrar, normalizarGuion, normalizarLibro, normalizarNota, sanear, temporadaValida } from './schema.js';
 
 const CLAVE_DOC = 'documento';
 const CLAVE_COPIAS = 'copias';
@@ -86,6 +86,15 @@ export async function abrirAlmacen({ adaptador, hoy, nuevoId }) {
           Object.assign(l, normalizarLibro({ ...actuales, ...cambios }, { temporadaActual: d.ajustes.temporada }), { actualizado: hoy() });
           return l;
         }),
+      // Guion de «Mi intervención»: ids de notas de ese libro, en orden.
+      fijarGuion: (id, ids) =>
+        mutar((d) => {
+          const l = buscar(d.libros, id, 'el libro');
+          for (const nid of ids) if (!d.notas.some((n) => n.id === nid && n.libroId === id)) throw new ErrorValidacion('El guion incluye una nota que no es de este libro.');
+          l.guion = normalizarGuion(ids);
+          l.actualizado = hoy();
+          return l;
+        }),
       // Eliminar un libro elimina también sus notas.
       eliminar: (id) =>
         mutar((d) => {
@@ -120,6 +129,7 @@ export async function abrirAlmacen({ adaptador, hoy, nuevoId }) {
         mutar((d) => {
           buscar(d.notas, id, 'la nota');
           d.notas = d.notas.filter((n) => n.id !== id);
+          for (const l of d.libros) l.guion = l.guion.filter((x) => x !== id);
           return { id };
         }),
     },

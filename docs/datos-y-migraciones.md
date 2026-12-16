@@ -7,9 +7,9 @@ Los datos no se pierden al actualizar la app. Mecanismo:
 3. **Copias manuales**: Exportar / Importar en Ajustes (pendiente de implementar).
 4. **Almacenamiento**: Safari en pestaña puede purgar los datos; la PWA instalada no. `navigator.storage.persist()` se pedirá al arrancar (pendiente).
 
-## Forma del documento (v1)
+## Forma del documento (v2)
 - `ajustes.temporada` («2025-2026», septiembre a agosto).
-- `libros[]`: `id`, `titulo`, `autor`, `sesion` (AAAA-MM-DD o null), `temporada`, `estado` (`por-leer`, `leyendo`, `leido`), `nota` (0-100 o null), `creado`, `actualizado`.
+- `libros[]`: `id`, `titulo`, `autor`, `sesion` (AAAA-MM-DD o null), `temporada`, `estado` (`por-leer`, `leyendo`, `leido`), `nota` (0-100 o null), `guion` (ids de notas del libro, en orden: «Mi intervención»), `creado`, `actualizado`.
 - `notas[]`: `id`, `libroId`, `tipo` (`personaje`, `lugar`, `referencia`, `cita`, `tema`, `pregunta`, `libre`), `texto` (≤ 500), `pagina` (solo `cita`), `creado`, `actualizado`. Borrar un libro borra sus notas.
 
 ## Cómo cambiar el esquema
@@ -20,3 +20,4 @@ Los datos no se pierden al actualizar la app. Mecanismo:
 
 ## Historial de esquema
 - **v1**: versión inicial (0.1.0).
+- **v2**: `libros[].guion` (migración con fixture `tests/fixtures/v1.json`).
