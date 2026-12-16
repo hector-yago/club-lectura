@@ -22,3 +22,25 @@ export function temporadasOfrecidas(actual, propia) {
   if (propia && !lista.includes(propia)) lista.unshift(propia);
   return [...new Set(lista)].sort();
 }
+
+export const ETIQUETA_TIPO = { personaje: 'Personajes', lugar: 'Lugares', referencia: 'Referencias', cita: 'Citas', tema: 'Temas', pregunta: 'Preguntas', libre: 'Libres' };
+export const NOMBRE_TIPO = { personaje: 'Personaje', lugar: 'Lugar', referencia: 'Referencia', cita: 'Cita', tema: 'Tema', pregunta: 'Pregunta', libre: 'Libre' };
+
+/** Agrupa notas por tipo en el orden de `tipos`; omite los grupos vacíos. Dentro del grupo, por página y luego por creación. */
+export function agruparNotas(notas, tipos) {
+  return tipos
+    .map((tipo) => ({
+      tipo,
+      notas: notas
+        .filter((n) => n.tipo === tipo)
+        .sort((a, b) => (a.pagina ?? Infinity) - (b.pagina ?? Infinity) || (a.creado ?? '').localeCompare(b.creado ?? '')),
+    }))
+    .filter((g) => g.notas.length);
+}
+
+/** Texto del campo página → null (vacío), entero ≥ 1, o NaN. */
+export function leerPagina(texto) {
+  const t = String(texto ?? '').trim();
+  if (t === '') return null;
+  return /^\d{1,5}$/.test(t) && Number(t) >= 1 ? Number(t) : NaN;
+}

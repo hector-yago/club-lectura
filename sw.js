@@ -12,6 +12,7 @@ const SHELL = [
   'js/adapters.js',
   'js/nota.js',
   'js/filtros.js',
+  'js/vista-notas.js',
   'js/vista-libros.js',
   'manifest.webmanifest',
   'icons/icon.svg',

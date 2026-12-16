@@ -2,11 +2,12 @@
 // Los datos de usuario se pintan siempre con textContent, nunca como HTML.
 import { ErrorValidacion, ESTADOS, LIMITES } from './schema.js';
 import { aplicarFiltros, filtrosActivos, FILTROS_VACIOS, ORDENES } from './filtros.js';
+import { abrirNotas } from './vista-notas.js';
 import { leerNota, temporadasOfrecidas, valorDeslizante } from './nota.js';
 
 const ETIQUETA_ESTADO = { 'por-leer': 'Por leer', leyendo: 'Leyendo', leido: 'Leído' };
 
-function el(tag, props = {}, ...hijos) {
+export function el(tag, props = {}, ...hijos) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
     if (k === 'class') e.className = v;
@@ -133,11 +134,14 @@ export function crearVista({ almacen, raiz }) {
         const estado = el('span', { class: `insignia estado-${l.estado}`, text: ETIQUETA_ESTADO[l.estado] });
         const pie = el('div', { class: 'libro-pie' }, estado);
         if (l.nota !== null) pie.append(el('span', { class: 'libro-nota', text: `Nota ${l.nota}/100` }));
+        const nNotas = almacen.notas.listar({ libroId: l.id }).length;
+        const notas = el('button', { type: 'button', class: 'boton', text: nNotas ? `Notas (${nNotas})` : 'Notas', 'aria-label': `Notas de ${l.titulo}` });
+        notas.addEventListener('click', () => abrirNotas({ almacen, libro: l, alCerrar: pintar }));
         const editar = el('button', { type: 'button', class: 'boton', text: 'Editar', 'aria-label': `Editar ${l.titulo}` });
         editar.addEventListener('click', () => abrirFormulario(l));
         const borrar = el('button', { type: 'button', class: 'boton boton-peligro', text: 'Borrar', 'aria-label': `Borrar ${l.titulo}` });
         borrar.addEventListener('click', () => confirmarBorrado(l));
-        return el('li', { class: 'libro' }, info, pie, el('div', { class: 'libro-acciones' }, editar, borrar));
+        return el('li', { class: 'libro' }, info, pie, el('div', { class: 'libro-acciones' }, notas, editar, borrar));
       }),
     );
   }

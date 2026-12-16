@@ -85,3 +85,14 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .filtros-cuerpo { display: grid; gap: 12px; padding-top: 12px; }
 .filtros-par { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .filtros .campo .nota-numero { width: 100%; text-align: left; }
+
+/* Notas */
+.tipos { display: flex; flex-wrap: wrap; gap: 8px; }
+.tipo-activo { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.formulario textarea { font-size: 16px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); width: 100%; resize: vertical; }
+.nota-pagina input { min-height: 44px; font-size: 16px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); width: 8rem; }
+.notas-grupos { display: grid; gap: 12px; margin-top: 16px; }
+.notas-grupo h3 { margin: 0 0 6px; font-size: 1rem; color: var(--accent); }
+.notas { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.nota { border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px; display: grid; gap: 6px; }
+.nota-texto { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
