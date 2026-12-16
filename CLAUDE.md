@@ -9,7 +9,7 @@
 - Publicación: GitHub Pages (repo público: escaneo de secretos antes de publicar)
 
 ## Comandos
-- tests: `npm test` · arrancar: `npm start` (http://localhost:8080) · iconos: `npm run icons` · versión: `npm run version:sync`
+- tests: `npm test` · arrancar: `npm start` (http://localhost:8080) · e2e: `npm run e2e` · iconos: `npm run icons` · versión: `npm run version:sync`
 
 ## Excepciones a los estándares
 - ninguna

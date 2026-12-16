@@ -123,7 +123,7 @@ export function crearVista({ almacen, raiz, hoy }) {
   document.body.append(fab);
   const ajustes = el('button', { type: 'button', class: 'boton ajustes-boton', text: 'Ajustes', 'aria-label': 'Ajustes y copia de seguridad' });
   ajustes.addEventListener('click', () => abrirAjustes({ almacen, hoy, alCerrar: pintar }));
-  document.getElementById('app').querySelector('h1').after(ajustes);
+  document.querySelector('.cabecera').append(ajustes);
 
   function pintar() {
     const todos = almacen.libros.listar();

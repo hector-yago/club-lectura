@@ -1,0 +1,48 @@
+# Publica la app en GitHub Pages tras cada push a main (solo si pasan los tests y el e2e).
+# Requisito único: Settings → Pages → Source = «GitHub Actions».
+name: Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - name: E2E (Chrome sin cabeza)
+        run: CHROME="$(command -v google-chrome || command -v chromium)" npm run e2e
+
+  desplegar:
+    needs: probar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      # Solo lo que publica la app (misma lista que SHELL de sw.js y que serve.mjs).
+      - name: Preparar sitio
+        run: |
+          mkdir _site
+          cp -r index.html sw.js manifest.webmanifest css js icons _site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: despliegue
+        uses: actions/deploy-pages@v4

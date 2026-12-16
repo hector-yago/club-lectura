@@ -21,6 +21,7 @@ Chrome o Edge → icono de instalar en la barra de direcciones.
 | Acción | Comando |
 |---|---|
 | Tests | `npm test` |
+| E2E (Chrome o Edge sin cabeza, sin conexión incluida) | `npm run e2e` |
 | Servidor local | `npm start` |
 | Regenerar iconos | `npm run icons` |
 | Sincronizar versión | `npm run version:sync` |
@@ -30,6 +31,12 @@ Chrome o Edge → icono de instalar en la barra de direcciones.
 index.html  manifest.webmanifest  sw.js  serve.mjs
 css/  js/  icons/  tools/  tests/
 ```
+
+## Qué hace
+Libros con nota 0-100, listado con búsqueda, filtros y orden, notas por tipo, «Mi intervención» (guion de ~5 min con lectura a pantalla grande) y copia JSON (exportar/importar) en Ajustes.
+
+## Publicación
+GitHub Pages mediante `.github/workflows/pages.yml` (Settings → Pages → Source: GitHub Actions).
 
 ## Qué no hace
 Sin cuentas, sin servidor, sin notificaciones push ni telemetría.

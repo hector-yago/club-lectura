@@ -18,6 +18,9 @@ try {
   avisar('No se pudieron abrir los datos de este dispositivo. Cierra otras pestañas de la app y recarga.', { error: true });
 }
 
+// Almacenamiento persistente (perfiles/web-spa/pwa.md): se pide al arrancar y Ajustes muestra el resultado.
+navigator.storage?.persist?.().catch(() => {});
+
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch((e) => console.error('No se pudo registrar el service worker', e));
 }
