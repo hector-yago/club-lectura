@@ -62,3 +62,34 @@ test('sanear descarta del guion notas inexistentes', () => {
   const doc = { schemaVersion: 2, ajustes: { temporada: '2025-2026' }, libros: [{ id: 'l', titulo: 'T', guion: ['n1', 'fantasma'] }], notas: [{ id: 'n1', libroId: 'l', tipo: 'libre', texto: 'x' }] };
   assert.deepEqual(sanear(doc, '2025-10-01').libros[0].guion, ['n1']);
 });
+
+test('exportar → importar en datos vacíos restaura libros y notas idénticos', async () => {
+  const origen = await almacenDePrueba();
+  const l = await origen.libros.crear({ titulo: 'Uno', autor: 'A', nota: 77, sesion: '2025-10-05' });
+  const n = await origen.notas.crear({ libroId: l.id, tipo: 'cita', texto: 'hola', pagina: 3 });
+  await origen.libros.fijarGuion(l.id, [n.id]);
+  const texto = JSON.stringify(origen.datos.exportar());
+  const destino = await almacenDePrueba();
+  const r = await destino.datos.importar(texto);
+  assert.deepEqual(r, { libros: 1, notas: 1 });
+  assert.deepEqual(destino.libros.listar(), origen.libros.listar());
+  assert.deepEqual(destino.notas.listar(), origen.notas.listar());
+  assert.equal(destino.copias.listar().some((c) => c.motivo === 'previa-importar'), true);
+});
+
+test('importar rechaza basura sin tocar los datos', async () => {
+  const a = await almacenDePrueba();
+  await a.libros.crear({ titulo: 'Intacto' });
+  for (const malo of ['no json', '{"x":1}', '[]', JSON.stringify({ schemaVersion: 99, libros: [], notas: [] })]) {
+    await assert.rejects(a.datos.importar(malo), /copia|JSON|versión/);
+  }
+  assert.equal(a.libros.listar().length, 1);
+});
+
+test('importar una copia v1 la migra', async () => {
+  const a = await almacenDePrueba();
+  const v1 = readFileSync(new URL('./fixtures/v1.json', import.meta.url), 'utf8');
+  await a.datos.importar(v1);
+  assert.deepEqual(a.libros.listar()[0].guion, []);
+  assert.equal(a.notas.listar().length, 1);
+});

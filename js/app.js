@@ -12,7 +12,7 @@ const hoy = () => {
 
 try {
   const almacen = await abrirAlmacen({ adaptador: adaptadorIndexedDB(), hoy, nuevoId: () => crypto.randomUUID() });
-  crearVista({ almacen, raiz: document.getElementById('libros-raiz') });
+  crearVista({ almacen, raiz: document.getElementById('libros-raiz'), hoy });
 } catch (e) {
   console.error(e);
   avisar('No se pudieron abrir los datos de este dispositivo. Cierra otras pestañas de la app y recarga.', { error: true });

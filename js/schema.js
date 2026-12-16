@@ -157,3 +157,21 @@ export function sanear(doc, hoy) {
   for (const l of libros) l.guion = l.guion.filter((id) => notas.some((n) => n.id === id && n.libroId === l.id));
   return { schemaVersion: doc.schemaVersion, ajustes: { temporada }, libros, notas };
 }
+
+/** Valida el texto de un fichero de copia: JSON de un documento de esta app, migrado y saneado. Lanza ErrorValidacion. */
+export function leerCopia(texto, hoy) {
+  let doc;
+  try {
+    doc = JSON.parse(texto);
+  } catch {
+    throw new ErrorValidacion('El fichero no es una copia válida (no es JSON).');
+  }
+  const esDoc = doc && typeof doc === 'object' && Number.isInteger(doc.schemaVersion) && doc.schemaVersion >= 1 && Array.isArray(doc.libros) && Array.isArray(doc.notas);
+  if (!esDoc) throw new ErrorValidacion('El fichero no es una copia de Club de lectura.');
+  try {
+    return sanear(migrar(doc), hoy);
+  } catch (e) {
+    if (e instanceof ErrorEsquemaNuevo) throw new ErrorValidacion('La copia es de una versión más nueva de la app. Actualiza la app e inténtalo de nuevo.');
+    throw e;
+  }
+}

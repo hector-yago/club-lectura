@@ -2,6 +2,7 @@
 // Los datos de usuario se pintan siempre con textContent, nunca como HTML.
 import { ErrorValidacion, ESTADOS, LIMITES } from './schema.js';
 import { aplicarFiltros, filtrosActivos, FILTROS_VACIOS, ORDENES } from './filtros.js';
+import { abrirAjustes } from './vista-ajustes.js';
 import { abrirGuion } from './vista-guion.js';
 import { abrirNotas } from './vista-notas.js';
 import { leerNota, temporadasOfrecidas, valorDeslizante } from './nota.js';
@@ -53,7 +54,7 @@ function dialogo(...hijos) {
   return d;
 }
 
-export function crearVista({ almacen, raiz }) {
+export function crearVista({ almacen, raiz, hoy }) {
   const lista = el('ul', { class: 'libros', 'aria-label': 'Libros' });
   const vacio = el('p', { class: 'vacio', text: 'Todavía no hay libros. Pulsa «Añadir libro» para empezar.' });
   const sinResultados = el('div', { class: 'vacio', hidden: true });
@@ -120,6 +121,9 @@ export function crearVista({ almacen, raiz }) {
   const fab = el('button', { type: 'button', class: 'fab', 'aria-label': 'Añadir libro', text: '+' });
   fab.addEventListener('click', () => abrirFormulario(null));
   document.body.append(fab);
+  const ajustes = el('button', { type: 'button', class: 'boton ajustes-boton', text: 'Ajustes', 'aria-label': 'Ajustes y copia de seguridad' });
+  ajustes.addEventListener('click', () => abrirAjustes({ almacen, hoy, alCerrar: pintar }));
+  document.getElementById('app').querySelector('h1').after(ajustes);
 
   function pintar() {
     const todos = almacen.libros.listar();

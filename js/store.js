@@ -1,6 +1,6 @@
 // Acceso a datos: un único documento versionado tras un adaptador intercambiable (módulo sin DOM ni reloj propio).
 // El reloj y los ids se inyectan; los tests usan el adaptador en memoria (adapters.js).
-import { CURRENT_SCHEMA, ErrorValidacion, crearDocumentoVacio, migrar, normalizarGuion, normalizarLibro, normalizarNota, sanear, temporadaValida } from './schema.js';
+import { CURRENT_SCHEMA, ErrorValidacion, crearDocumentoVacio, migrar, leerCopia, normalizarGuion, normalizarLibro, normalizarNota, sanear, temporadaValida } from './schema.js';
 
 const CLAVE_DOC = 'documento';
 const CLAVE_COPIAS = 'copias';
@@ -132,6 +132,23 @@ export async function abrirAlmacen({ adaptador, hoy, nuevoId }) {
           for (const l of d.libros) l.guion = l.guion.filter((x) => x !== id);
           return { id };
         }),
+    },
+
+    // Copia manual: exportar es el documento tal cual; importar valida (migra y sanea), guarda antes el estado actual como copia y sustituye.
+    datos: {
+      exportar: () => structuredClone(doc),
+      importar: async (texto) => {
+        const importado = leerCopia(texto, hoy());
+        return mutar((d) => {
+          copias = [{ fecha: hoy(), motivo: 'previa-importar', doc: structuredClone(d) }, ...copias].slice(0, MAX_COPIAS);
+          Object.keys(d).forEach((k) => delete d[k]);
+          Object.assign(d, importado);
+          return { libros: d.libros.length, notas: d.notas.length };
+        }).then(async (r) => {
+          await adaptador.put(CLAVE_COPIAS, copias);
+          return r;
+        });
+      },
     },
 
     copias: {

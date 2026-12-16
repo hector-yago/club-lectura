@@ -15,6 +15,7 @@ const SHELL = [
   'js/vista-notas.js',
   'js/guion.js',
   'js/vista-guion.js',
+  'js/vista-ajustes.js',
   'js/vista-libros.js',
   'manifest.webmanifest',
   'icons/icon.svg',
