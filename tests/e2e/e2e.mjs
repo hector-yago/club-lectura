@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 const raiz = fileURLToPath(new URL('../../', import.meta.url));
 const navegadores = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'].filter(Boolean);
 const exe = navegadores.find((p) => existsSync(p));
-if (!exe) throw new Error('No hay Chrome ni Edge: define CHROME con la ruta del ejecutable.');
+if (!exe) { if (process.env.GITHUB_ACTIONS) console.log('::error title=e2e::No hay Chrome ni Edge (CHROME=' + (process.env.CHROME ?? '') + ')'); throw new Error('No hay Chrome ni Edge: define CHROME con la ruta del ejecutable.'); }
 
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 const puertoLibre = () => new Promise((res) => { const s = createServer().listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => res(port)); }); });
