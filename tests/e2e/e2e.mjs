@@ -79,9 +79,9 @@ const captura = async (nombre) => {
 let fallos = 0; let n = 0;
 async function paso(nombre, fn) {
   n++;
-  try { await fn(); console.log(`ok ${n} - ${nombre}`); } catch (e) { fallos++; console.log(`not ok ${n} - ${nombre}\n  ${e.message.split('\n').join('\n  ')}`); }
+  try { await fn(); console.log(`ok ${n} - ${nombre}`); } catch (e) { fallos++; console.log(`not ok ${n} - ${nombre}\n  ${e.message.split('\n').join('\n  ')}`); if (process.env.GITHUB_ACTIONS) console.log(`::error title=e2e paso ${n}::${nombre}: ${e.message.split('\n')[0]}`); }
 }
-const url = `http://localhost:${pApp}/`;
+const url = `http://127.0.0.1:${pApp}/`;
 let alCargar = null;
 const recargar = async ({ navegar = false } = {}) => {
   const cargada = new Promise((r) => { alCargar = r; });
@@ -199,7 +199,7 @@ try {
     const copia = JSON.parse(readFileSync(join(descargas, fichero), 'utf8'));
     assert.equal(copia.libros.length, 2); assert.equal(copia.notas.length, 2);
     await P("clic('Cerrar');");
-    await enviar('Storage.clearDataForOrigin', { origin: `http://localhost:${pApp}`, storageTypes: 'indexeddb' });
+    await enviar('Storage.clearDataForOrigin', { origin: `http://127.0.0.1:${pApp}`, storageTypes: 'indexeddb' });
     await recargar();
     assert.match(await ev("document.querySelector('.vacio').textContent"), /Todavía no hay libros/);
     await P("clic('Ajustes y copia de seguridad');");
@@ -282,7 +282,7 @@ try {
   });
 } catch (e) {
   fallos++;
-  console.log(`not ok - e2e interrumpido\n  ${e.stack}`);
+  console.log(`not ok - e2e interrumpido\n  ${e.stack}`); if (process.env.GITHUB_ACTIONS) console.log(`::error title=e2e interrumpido::${e.message.split('\n')[0]}`);
 } finally {
   for (const h of hijos) try { h.kill(); } catch {}
   await dormir(300);
